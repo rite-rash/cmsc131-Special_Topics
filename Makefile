@@ -1,54 +1,96 @@
-# SSSSecret - C + NASM (x86-32), Raylib
+# SSSSecret build rules (C + NASM x86-32 + Raylib).
+#
+#   make        build bin/ssssecret
+#   make run    build, then launch the game
+#   make clean  delete build output
+#
+# Set RAYLIB_DIR if your 32-bit Raylib isn't installed system-wide:
+#   make RAYLIB_DIR=/path/to/raylib32
+# (expects $(RAYLIB_DIR)/include and $(RAYLIB_DIR)/lib)
 
 TARGET := ssssecret
-
-# Optional: point to a 32-bit Raylib build (headers in $(RAYLIB_DIR)/include, lib in $(RAYLIB_DIR)/lib)
-# Leave empty if installed system-wide.
 RAYLIB_DIR ?=
 
+# --- Platform detection -------------------------------------------------
+# Checked twice on purpose: native Windows make sets OS=Windows_NT, but an
+# MSYS2/Cygwin make leaves it empty, so uname is checked as well.
+UNAME := $(shell uname -s 2>/dev/null)
+
 ifeq ($(OS),Windows_NT)
-    NASMFMT := win32
-    EXE     := .exe
-    ARCH    :=
-    LIBS    := -lraylib -lopengl32 -lgdi32 -lwinmm
+  PLATFORM := windows
+else ifneq (,$(findstring MINGW,$(UNAME)))
+  PLATFORM := windows
+else ifneq (,$(findstring MSYS,$(UNAME)))
+  PLATFORM := windows
+else ifneq (,$(findstring CYGWIN,$(UNAME)))
+  PLATFORM := windows
 else
-    NASMFMT := elf32
-    EXE     :=
-    ARCH    := -m32 -no-pie
-    LIBS    := -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+  PLATFORM := $(UNAME)
 endif
 
-CC     := gcc
-NASM   := nasm
-CFLAGS := $(ARCH) -std=c99 -Wall -Wextra -g -Iinclude
-ASFLAGS := -f $(NASMFMT) -g -I src/asm/include/
+NASM := nasm
+CC   := gcc
+
+ifeq ($(PLATFORM),windows)
+  # COFF objects. Symbols are decorated with a leading underscore.
+  # Console subsystem keeps a terminal open for printf debugging.
+  ASFLAGS := -f win32
+  LDFLAGS := -Wl,-subsystem,console
+  LIBS    := -lraylib -lopengl32 -lgdi32 -lwinmm
+  EXE     := .exe
+else
+  # ELF objects. -d ELF_TYPE tells platform.inc to use undecorated
+  # symbol names, as C does on Linux.
+  # -no-pie: our assembly uses absolute addressing, which can't be
+  # relocated in a position-independent executable.
+  ASFLAGS := -f elf32 -d ELF_TYPE
+  LDFLAGS := -no-pie
+  LIBS    := -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+  EXE     :=
+endif
+
+# --- Flags --------------------------------------------------------------
+# -m32 is required: the assembly is x86-32, so C must be 32-bit too.
+# -Iinclude lets C files write #include "shared/cdecl.h" etc.
+# -MMD -MP generates .d files so editing a header rebuilds the C files
+# that include it (e.g. cdecl.h or game_state.h).
+CFLAGS   := -m32 -std=c99 -Wall -Wextra -g -Iinclude -MMD -MP
+# NASM needs the trailing slash on the include path.
+ASFLAGS  += -g -I src/asm/include/   
 
 ifneq ($(RAYLIB_DIR),)
-    CFLAGS += -I$(RAYLIB_DIR)/include
-    LDFLAGS += -L$(RAYLIB_DIR)/lib
+  CFLAGS  += -I$(RAYLIB_DIR)/include
+  LDFLAGS += -L$(RAYLIB_DIR)/lib
 endif
 
+# --- Sources and objects ------------------------------------------------
+# C sources: src/c/ and one subfolder level. ASM sources: src/asm/.
+# ASM objects use .obj and C objects use .o, matching the lab convention.
 C_SRC   := $(wildcard src/c/*.c src/c/*/*.c)
 ASM_SRC := $(wildcard src/asm/*.asm)
 
 C_OBJ   := $(C_SRC:src/c/%.c=build/c/%.o)
-ASM_OBJ := $(ASM_SRC:src/asm/%.asm=build/asm/%.o)
+ASM_OBJ := $(ASM_SRC:src/asm/%.asm=build/asm/%.obj)
+DEPS    := $(C_OBJ:.o=.d)
 
 BIN := bin/$(TARGET)$(EXE)
 
-.PHONY: all run clean
-
+# --- Rules --------------------------------------------------------------
 all: $(BIN)
 
+# Link every C and ASM object together with Raylib.
 $(BIN): $(C_OBJ) $(ASM_OBJ)
 	@mkdir -p $(@D)
-	$(CC) $(ARCH) $^ -o $@ $(LDFLAGS) $(LIBS)
+	$(CC) -m32 $^ -o $@ $(LDFLAGS) $(LIBS)
 
+# Compile one C file into build/c/<path>.o
 build/c/%.o: src/c/%.c
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/asm/%.o: src/asm/%.asm
+# Assemble one NASM file into build/asm/<name>.obj
+# Depends on the .inc files so offset/platform changes trigger a rebuild.
+build/asm/%.obj: src/asm/%.asm $(wildcard src/asm/include/*.inc)
 	@mkdir -p $(@D)
 	$(NASM) $(ASFLAGS) $< -o $@
 
@@ -57,3 +99,8 @@ run: $(BIN)
 
 clean:
 	rm -rf build/c build/asm $(BIN)
+
+# Pull in the generated header dependencies (ignored if missing).
+-include $(DEPS)
+
+.PHONY: all run clean
