@@ -7,8 +7,10 @@
 #define WINDOW_H 600
 #define PLAYER_NAME_MAX 15
 
+/* Which screen is active. */
 typedef enum { SCREEN_START, SCREEN_PLAY, SCREEN_END, SCREEN_QUIT } ScreenId;
 
+/* Data screens share, so they don't need globals. */
 typedef struct {
     ScreenId current;
     char player_name[PLAYER_NAME_MAX + 1];
@@ -16,8 +18,8 @@ typedef struct {
     bool won;
 } AppContext;
 
-bool app_init(AppContext *ctx);
-void app_run(AppContext *ctx);
-void app_shutdown(void);
+bool app_init(AppContext *ctx);     /* open window; false on failure */
+void app_run(AppContext *ctx);      /* main loop until quit */
+void app_shutdown(void);            /* close window */
 
 #endif
