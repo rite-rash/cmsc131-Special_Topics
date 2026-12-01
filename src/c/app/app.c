@@ -1,4 +1,5 @@
 #include "app/app.h"
+#include "game/game.h"
 #include "raylib.h"
 #include <string.h>
 
@@ -13,6 +14,8 @@ bool app_init(AppContext *ctx) {
 }
 
 void app_run(AppContext *ctx) {
+    int build_result = build_test();
+    
     while (!WindowShouldClose() && ctx->current != SCREEN_QUIT) {
         /* TODO: dispatch on ctx->current to the start / play / end screens.
            Each screen: update, draw, return the next ScreenId. */
@@ -20,6 +23,7 @@ void app_run(AppContext *ctx) {
         ClearBackground(RAYWHITE);
         DrawText("SSSSecret", WINDOW_W/2 - MeasureText("SSSSecret", 60)/2,
                  WINDOW_H/2 - 30, 60, DARKBROWN);
+        DrawText(TextFormat("NASM build test: %d", build_result), 20, 20, 20, DARKGRAY);
         EndDrawing();
     }
 }

@@ -8,5 +8,5 @@
 ; Every NASM routine called from C needs one %define line in this block.
 
 %ifdef ELF_TYPE
-    ; %define _snake_move  snake_move
+    %define _build_test  build_test
 %endif
