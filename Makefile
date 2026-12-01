@@ -4,12 +4,13 @@
 #   make run    build, then launch the game
 #   make clean  delete build output
 #
-# Set RAYLIB_DIR if your 32-bit Raylib isn't installed system-wide:
+# Raylib is vendored in raylib32/ (headers in include/, per-platform
+# libraylib.a in lib/linux and lib/windows). To use your own 32-bit build:
 #   make RAYLIB_DIR=/path/to/raylib32
-# (expects $(RAYLIB_DIR)/include and $(RAYLIB_DIR)/lib)
+# (expects $(RAYLIB_DIR)/include and $(RAYLIB_DIR)/lib/<platform>)
 
 TARGET := ssssecret
-RAYLIB_DIR ?=
+RAYLIB_DIR ?= raylib32
 
 # --- Platform detection -------------------------------------------------
 # Checked twice on purpose: native Windows make sets OS=Windows_NT, but an
@@ -38,6 +39,7 @@ ifeq ($(PLATFORM),windows)
   LDFLAGS := -Wl,-subsystem,console
   LIBS    := -lraylib -lopengl32 -lgdi32 -lwinmm
   EXE     := .exe
+  RAYLIB_LIBDIR := $(RAYLIB_DIR)/lib/windows
 else
   # ELF objects. -d ELF_TYPE tells platform.inc to use undecorated
   # symbol names, as C does on Linux.
@@ -47,6 +49,7 @@ else
   LDFLAGS := -no-pie
   LIBS    := -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
   EXE     :=
+  RAYLIB_LIBDIR := $(RAYLIB_DIR)/lib/linux
 endif
 
 # --- Flags --------------------------------------------------------------
@@ -56,12 +59,11 @@ endif
 # that include it (e.g. cdecl.h or game_state.h).
 CFLAGS   := -m32 -std=c99 -Wall -Wextra -g -Iinclude -MMD -MP
 # NASM needs the trailing slash on the include path.
-ASFLAGS  += -g -I src/asm/include/   
+ASFLAGS  += -g -I src/asm/include/
 
-ifneq ($(RAYLIB_DIR),)
-  CFLAGS  += -I$(RAYLIB_DIR)/include
-  LDFLAGS += -L$(RAYLIB_DIR)/lib
-endif
+# Vendored Raylib (headers and the platform's libraylib.a).
+CFLAGS  += -I$(RAYLIB_DIR)/include
+LDFLAGS += -L$(RAYLIB_LIBDIR)
 
 # --- Sources and objects ------------------------------------------------
 # C sources: src/c/ and one subfolder level. ASM sources: src/asm/.
