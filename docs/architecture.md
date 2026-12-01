@@ -9,6 +9,12 @@ The system is dividied into two primary implementation layers:
 
 Moreover, the two layers communicate through a shared GameState structure.
 
+## C and NASM Interface
+- **Calling convention:** NASM routines follow cdecl (arguments pushed on the stack, result in `eax`, caller cleans up). C declares them in `include/game/game.h` using `PRE_CDECL`/`POST_CDECL` from `include/shared/cdecl.h`.
+- **Symbol naming:** win32 prefixes C symbols with an underscore and elf32 does not. NASM files write `_name`; `platform.inc` strips the underscore on Linux.
+- **32-bit build:** NASM output is x86-32, so C and Raylib are also built with `-m32`.
+- **Raylib:** vendored in `raylib32/` and linked by the Makefile. It handles the window, input and rendering.
+
 ## System Components
 ### C Application Layer
 | Component | Responsibility |
@@ -18,7 +24,7 @@ Moreover, the two layers communicate through a shared GameState structure.
 | Input | Captures and processes keyboard input |
 | Screens | Manages the start, gameplay, and end screens |
 | Renderer | Draws the game grid, dachshund, fruit, and HUD |
-| Game Bridge | Coordinates calls between C and NASM |
+| Game Bridge | `game.h` declares the NASM routines C calls, using the `cdecl.h` macros |
 | Leaderboard | Handles player-name input and local score persistence |
 
 
