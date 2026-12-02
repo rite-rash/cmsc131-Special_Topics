@@ -36,17 +36,20 @@ typedef struct {
     uint8_t grid[GRID_HEIGHT][GRID_WIDTH];  // Offset 3228
     uint8_t is_win;                         // Offset 3628
     uint8_t is_game_over;                   // Offset 3629
+    uint8_t  _pad[2];                       // Offset 3630 (2 bytes padding to align the next var to a 4-byte boundary)
+    uint32_t seed;                          // Offset 3632
 } GameState;
 
 // C funcs that match nasm funcs and args
 // NOTE: placeholder arguments for now, will be updated as more nasm functions are pushed
-extern int  build_test(void);
-extern void game_init(GameState *state);
-extern void change_dir(GameState *state, int32_t dir);
-extern void move_snake(GameState *state);
-extern void check_collision(GameState *state);
-extern void spawn_fruit(GameState *state);
-extern void check_fruit(GameState *state);
-extern void check_game_status(GameState *state);
+
+extern int  build_test(void);                               // temp
+extern void game_init(GameState *state);                    // temp
+extern void set_direction(GameState *state, int32_t dir);   // temp
+extern void move_snake(GameState *state);                   // temp
+extern void check_collision(GameState *state);              // temp
+extern void eat_fruit(GameState *state);                    // MATCHED
+extern void check_win(GameState *state);                    // MATCHED
+extern void spawn_fruit(GameState *state);                  // MATCHED
 
 #endif
