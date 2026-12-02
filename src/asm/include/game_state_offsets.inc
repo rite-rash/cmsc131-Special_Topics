@@ -35,5 +35,6 @@
 %define GS_GRID             3228
 %define GS_IS_WIN           3628
 %define GS_IS_GAME_OVER     3629
+%define GS_SEED             3632
 
 %endif ; GAME_STATE_OFFSETS_INC
