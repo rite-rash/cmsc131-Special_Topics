@@ -1,4 +1,5 @@
 // struct matches the layout of the game_state_offsets.asm
+ 
 #ifndef SNAKE_GAME_STATE_H
 #define SNAKE_GAME_STATE_H
 
@@ -19,6 +20,9 @@
 #define GO_RIGHT         3
 
 // nasm byte offsets to c variables 
+
+// NOTE: with each feature in the game, there may be more offsets added to game_state_offsets.asm, 
+// so this will be updated accordingly.
 typedef struct {
     int32_t score;                          // Offset 0
     int32_t max_length;                     // Offset 4
@@ -35,6 +39,7 @@ typedef struct {
 } GameState;
 
 // C funcs that match nasm funcs and args
+// NOTE: placeholder arguments for now, will be updated as more nasm functions are pushed
 extern int  build_test(void);
 extern void game_init(GameState *state);
 extern void change_dir(GameState *state, int32_t dir);
