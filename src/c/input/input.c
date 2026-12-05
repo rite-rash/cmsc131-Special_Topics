@@ -1,5 +1,5 @@
 #include "raylib.h"
-#include "input.h"
+#include "input/input.h"
 
 
 // assuming input keys are wasd and arrow keys
