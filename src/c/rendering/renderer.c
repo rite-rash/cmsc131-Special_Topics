@@ -1,6 +1,6 @@
-#include <raylib.h>
-#include <app/app.h>
-#include <rendering/renderer.h>
+#include "raylib.h"
+#include "app/app.h"
+#include "rendering/renderer.h"
 
 #define TILE_SIZE 26
 #define BOARD_X ((WINDOW_W - (GRID_WIDTH * TILE_SIZE))/ 2)  // 140px left margin
