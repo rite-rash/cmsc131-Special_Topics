@@ -4,11 +4,11 @@
 section .text
 
 %ifdef ELF_TYPE
-    global collision_check
-collision_check:
+    global check_collision
+check_collision:
 %else
-    global _collision_check
-_collision_check:
+    global _check_collision
+_check_collision:
 %endif
     enter   0, 0
     pusha
