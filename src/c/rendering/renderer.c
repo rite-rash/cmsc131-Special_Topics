@@ -37,14 +37,16 @@ GameSprites renderer_load_sprites() {
     GameSprites snake = {0}; // initialize all fields to zero
 
     // load the images
-    snake.head_right = LoadTexture("assets/sprites/snake_head_right.png");
-    snake.body = LoadTexture("assets/sprites/snake_body.png");
-    snake.tail = LoadTexture("assets/sprites/snake_tail.png");
+    snake.head_right = LoadTexture("assets/sprites/head_right.png");
+    snake.body = LoadTexture("assets/sprites/body.png");
+    snake.tail = LoadTexture("assets/sprites/tail.png");
+    snake.fruit = LoadTexture("assets/sprites/fruit.png");
 
     // nearest neighbor filtering for pixel art
     SetTextureFilter(snake.head_right, TEXTURE_FILTER_POINT);
     SetTextureFilter(snake.body, TEXTURE_FILTER_POINT);
     SetTextureFilter(snake.tail, TEXTURE_FILTER_POINT);
+    SetTextureFilter(snake.fruit, TEXTURE_FILTER_POINT);
 
     // temporarily load the head_up texture as a placeholder for the other directions
     snake.head_up = snake.head_right;   // placeholder
@@ -73,13 +75,8 @@ void renderer_draw_gameplay(const GameState *state, const GameSprites *sprites) 
         }
     }
 
-    // temporary fruit square
-    // TO BE REPLACED WITH ACTUAL FRUIT SPRITE LATER
-    DrawRectangle(state->fruit_x * TILE_SIZE + 4,
-                  state->fruit_y * TILE_SIZE + 4,
-                    TILE_SIZE - 8,
-                    TILE_SIZE - 8,
-                    GB_DARK);
+    // draw fruit based on fruit x and y
+    draw_sprite(sprites->fruit, state->fruit_x, state->fruit_y);
 
     // pick the correct head sprite based on the current direction
     Texture2D curr_head = sprites->head_right;
@@ -130,4 +127,5 @@ void renderer_unload_sprites(GameSprites *sprites) {
     // UnloadTexture(sprites->head_up);
     UnloadTexture(sprites->body);
     UnloadTexture(sprites->tail);
+    UnloadTexture(sprites->fruit);
 }

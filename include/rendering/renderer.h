@@ -13,10 +13,11 @@ typedef struct {
     Texture2D head_right;   // to be added
     Texture2D body;
     Texture2D tail;
+    Texture2D fruit;
 } GameSprites;
 
 // func declarations
-GameSprites renderer_load_sprites(void);
+GameSprites renderer_load_sprites();
 
 // sprites and state are pointers bc tthey are coded as structs
 void renderer_draw_gameplay(const GameState *state, const GameSprites *sprites);
