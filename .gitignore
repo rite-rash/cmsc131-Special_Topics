@@ -13,3 +13,5 @@ bin/*
 # Editor files
 .vscode/
 .DS_Store
+
+leaderboard.txt
