@@ -45,6 +45,7 @@ typedef struct{
     uint8_t grid[GRID_HEIGHT][GRID_WIDTH];  //offset: 3228 then occupies 400bytes (20x20) * 1
     uint8_t is_win;                         //offset: 3628
     uint8_t is_game_over;                   //offset: 3629
+    uint32_t seed;                          //offset: 3632
 
 } GameState;
 

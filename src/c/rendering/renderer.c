@@ -8,7 +8,7 @@
 
 // color Scheme
 static const Color GB_DARKER = {15,56,15,255};
-static const Color GB_DARK = {48,98,48,255};
+// static const Color GB_DARK = {48,98,48,255};
 static const Color GB_LIGHT = {139,172,15,255};
 static const Color GB_LIGHTER= {155,188,15,255};
 
