@@ -16,22 +16,16 @@ static const Color GB_LIGHTER= {155,188,15,255};
 
 // draw sprites scaled to TILE_SIZE
 void draw_sprite(Texture2D sprite, int grid_x, int grid_y) {
-    // source rectangle to draw from the texture
-    Rectangle src = {0, 0, (float)sprite.width, (float)sprite.height};
+    // 0.01f inset to prevent clipping
+    Rectangle src = { 0.01f, 0.01f, (float)sprite.width - 0.02f,
+                    (float)sprite.height - 0.02f};
 
-    // destination rectangle to draw to the screen,
-    // based on the grid position and TILE_SIZE
-    Rectangle dest = {
-    (float)(BOARD_X + grid_x * TILE_SIZE),
-    (float)(BOARD_Y + grid_y * TILE_SIZE),
-    (float)TILE_SIZE,
-    (float)TILE_SIZE
-};
+    Rectangle dest = {(float)(BOARD_X + grid_x * TILE_SIZE), (float)(BOARD_Y + grid_y * TILE_SIZE),
+                    (float)TILE_SIZE, (float)TILE_SIZE};
 
-    
-    Vector2 origin = {0, 0};
-    DrawTexturePro(sprite, src, dest, origin, 0.0f, WHITE);
+    DrawTexturePro(sprite, src, dest, (Vector2){0, 0}, 0.0f, WHITE);
 }
+
 
 GameSprites renderer_load_sprites() {
     GameSprites snake = {0}; // initialize all fields to zero
