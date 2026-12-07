@@ -8,7 +8,7 @@
 
 // color Scheme
 static const Color GB_DARKER = {15,56,15,255};
-static const Color GB_DARK = {48,98,48,255};
+// static const Color GB_DARK = {48,98,48,255};
 static const Color GB_LIGHT = {139,172,15,255};
 static const Color GB_LIGHTER= {155,188,15,255};
 
@@ -16,35 +16,31 @@ static const Color GB_LIGHTER= {155,188,15,255};
 
 // draw sprites scaled to TILE_SIZE
 void draw_sprite(Texture2D sprite, int grid_x, int grid_y) {
-    // source rectangle to draw from the texture
-    Rectangle src = {0, 0, (float)sprite.width, (float)sprite.height};
+    // 0.01f inset to prevent clipping
+    Rectangle src = { 0.01f, 0.01f, (float)sprite.width - 0.02f,
+                    (float)sprite.height - 0.02f};
 
-    // destination rectangle to draw to the screen,
-    // based on the grid position and TILE_SIZE
-    Rectangle dest = {
-    (float)(BOARD_X + grid_x * TILE_SIZE),
-    (float)(BOARD_Y + grid_y * TILE_SIZE),
-    (float)TILE_SIZE,
-    (float)TILE_SIZE
-};
+    Rectangle dest = {(float)(BOARD_X + grid_x * TILE_SIZE), (float)(BOARD_Y + grid_y * TILE_SIZE),
+                    (float)TILE_SIZE, (float)TILE_SIZE};
 
-    
-    Vector2 origin = {0, 0};
-    DrawTexturePro(sprite, src, dest, origin, 0.0f, WHITE);
+    DrawTexturePro(sprite, src, dest, (Vector2){0, 0}, 0.0f, WHITE);
 }
+
 
 GameSprites renderer_load_sprites() {
     GameSprites snake = {0}; // initialize all fields to zero
 
     // load the images
-    snake.head_right = LoadTexture("assets/sprites/snake_head_right.png");
-    snake.body = LoadTexture("assets/sprites/snake_body.png");
-    snake.tail = LoadTexture("assets/sprites/snake_tail.png");
+    snake.head_right = LoadTexture("assets/sprites/head_right.png");
+    snake.body = LoadTexture("assets/sprites/body.png");
+    snake.tail = LoadTexture("assets/sprites/tail.png");
+    snake.fruit = LoadTexture("assets/sprites/fruit.png");
 
     // nearest neighbor filtering for pixel art
     SetTextureFilter(snake.head_right, TEXTURE_FILTER_POINT);
     SetTextureFilter(snake.body, TEXTURE_FILTER_POINT);
     SetTextureFilter(snake.tail, TEXTURE_FILTER_POINT);
+    SetTextureFilter(snake.fruit, TEXTURE_FILTER_POINT);
 
     // temporarily load the head_up texture as a placeholder for the other directions
     snake.head_up = snake.head_right;   // placeholder
@@ -73,13 +69,8 @@ void renderer_draw_gameplay(const GameState *state, const GameSprites *sprites) 
         }
     }
 
-    // temporary fruit square
-    // TO BE REPLACED WITH ACTUAL FRUIT SPRITE LATER
-    DrawRectangle(state->fruit_x * TILE_SIZE + 4,
-                  state->fruit_y * TILE_SIZE + 4,
-                    TILE_SIZE - 8,
-                    TILE_SIZE - 8,
-                    GB_DARK);
+    // draw fruit based on fruit x and y
+    draw_sprite(sprites->fruit, state->fruit_x, state->fruit_y);
 
     // pick the correct head sprite based on the current direction
     Texture2D curr_head = sprites->head_right;
@@ -130,4 +121,5 @@ void renderer_unload_sprites(GameSprites *sprites) {
     // UnloadTexture(sprites->head_up);
     UnloadTexture(sprites->body);
     UnloadTexture(sprites->tail);
+    UnloadTexture(sprites->fruit);
 }

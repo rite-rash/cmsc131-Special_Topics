@@ -5,6 +5,8 @@
 #include "raylib.h"
 #include <string.h>
 
+#include "screens/screens.h"
+
 bool app_init(AppContext *ctx) {
     memset(ctx, 0, sizeof *ctx);
     ctx->current = SCREEN_START;
@@ -16,39 +18,33 @@ bool app_init(AppContext *ctx) {
 }
 
 void app_run(AppContext *ctx) {
-    int build_result = build_test();
+    // int build_result = build_test();
+    GameSprites sprites = renderer_load_sprites();
+    ScreenId prev = SCREEN_QUIT;
+    
+        while (!WindowShouldClose() && ctx->current != SCREEN_QUIT) {
+            if (ctx->current != prev) {
+                prev = ctx->current;
+                if (ctx->current == SCREEN_START) {
+                start_screen_enter(ctx);
+                } else if (ctx->current == SCREEN_PLAY) {
+                    game_play_screen_enter(ctx);
+                } else if (ctx->current == SCREEN_END) {
+                    end_screen_enter(ctx);
+                }
+            }
 
-    while (!WindowShouldClose() && ctx->current != SCREEN_QUIT) {
-        /* TODO: dispatch on ctx->current to the start / play / end screens.
-           Each screen: update, draw, return the next ScreenId. */
+            if (ctx->current == SCREEN_START) {
+                ctx->current = start_screen_frame(ctx);
+            } else if (ctx->current == SCREEN_PLAY) {
+                ctx->current = game_play_screen_frame(ctx, &sprites);
+            } else if (ctx->current == SCREEN_END) {
+                ctx->current = end_screen_frame(ctx);
+            }
+        }
 
-        /* TEMP grid visualization (not enabled): to see the grid, replace 
-        block below with the following code:
-                BeginDrawing();
-                renderer_draw_gameplay(&state, &sprites);   // draws grid
-                DrawText(TextFormat("NASM build test: %d", build_result), 20, 20, 20, DARKGRAY);
-                EndDrawing();
-
-        And add this before the while loop:
-            GameState state;
-            memset(&state, 0, sizeof state);
-            game_init(&state);
-            GameSprites sprites = {0};
-
-        Includes are already added in at the top:
-            #include "rendering/renderer.h"
-            #include "shared/game_state.h"
-
-        TODO: remove this block when the real screens are implemented */
-
-        BeginDrawing();
-        ClearBackground(RAYWHITE);
-        DrawText("SSSSecret", WINDOW_W/2 - MeasureText("SSSSecret", 60)/2,
-                WINDOW_H/2 - 30, 60, DARKBROWN);
-        DrawText(TextFormat("NASM build test: %d", build_result), 20, 20, 20, DARKGRAY);
-        EndDrawing();
+        renderer_unload_sprites(&sprites);
     }
-}
 
 void app_shutdown(void) {
     CloseWindow();
