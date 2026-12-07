@@ -9,4 +9,5 @@
 
 %ifdef ELF_TYPE
     %define _build_test  build_test
+    %define _leaderboard_rank leaderboard_rank
 %endif
