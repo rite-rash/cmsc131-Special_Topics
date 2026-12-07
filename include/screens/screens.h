@@ -6,13 +6,13 @@
 
 // declares all three screen enter and frame pairs
 
-void     start_screen_enter(AppContext *ctx);
+void start_screen_enter(AppContext *ctx);
 ScreenId start_screen_frame(AppContext *ctx);
 
-void     game_play_screen_enter(AppContext *ctx);
+void game_play_screen_enter(AppContext *ctx);
 ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites);
 
-void     end_screen_enter(AppContext *ctx);
+void end_screen_enter(AppContext *ctx);
 ScreenId end_screen_frame(AppContext *ctx);
 
 #endif
