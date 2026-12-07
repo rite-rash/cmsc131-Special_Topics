@@ -22,4 +22,7 @@ bool app_init(AppContext *ctx);     /* open window; false on failure */
 void app_run(AppContext *ctx);      /* main loop until quit */
 void app_shutdown(void);            /* close window */
 
+void     start_screen_enter(AppContext *ctx); /* runs once when switching to this screen */
+ScreenId start_screen_frame(AppContext *ctx); /* runs every frame (update + draw), returns next screen */
+
 #endif
