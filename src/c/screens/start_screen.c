@@ -2,6 +2,12 @@
 #include "raylib.h"
 #include <string.h>
 
+// color palette
+static const Color GB_DARKER = {15,56,15,255};
+static const Color GB_DARK = {48,98,48,255};
+// static const Color GB_LIGHT = {139,172,15,255};
+static const Color GB_LIGHTER= {155,188,15,255};
+
 static int len;                                 /* characters typed so far */
 
 void start_screen_enter(AppContext *ctx) {
@@ -29,17 +35,17 @@ ScreenId start_screen_frame(AppContext *ctx) {
     if (IsKeyPressed(KEY_ENTER) && len > 0) next = SCREEN_PLAY;   /* name required */
 
     BeginDrawing();
-    ClearBackground(RAYWHITE);
+    ClearBackground(GB_LIGHTER);
     
     DrawText("SSSSecret", WINDOW_W/2 - MeasureText("SSSSecret", 60)/2, 120, 60, DARKBROWN);
-    DrawText("Enter your name:", WINDOW_W/2 - 120, 260, 24, DARKGRAY);
-    DrawRectangleLines(WINDOW_W/2 - 150, 300, 300, 40, DARKGRAY);
-    DrawText(ctx->player_name, WINDOW_W/2 - 140, 308, 24, BLACK);
+    DrawText("Enter your name:", WINDOW_W/2 - 120, 260, 24, GB_DARK);
+    DrawRectangleLines(WINDOW_W/2 - 150, 300, 300, 40, GB_DARKER);
+    DrawText(ctx->player_name, WINDOW_W/2 - 140, 308, 24, GB_DARKER);
 
     if (((int)(GetTime() * 2)) % 2 == 0)        /* blinking cursor */
-        DrawText("_", WINDOW_W/2 - 140 + MeasureText(ctx->player_name, 24), 308, 24, BLACK);
+        DrawText("_", WINDOW_W/2 - 140 + MeasureText(ctx->player_name, 24), 308, 24, GB_DARKER);
     DrawText("Press ENTER to start", WINDOW_W/2 - MeasureText("Press ENTER to start", 20)/2,
-             370, 20, len > 0 ? DARKGREEN : LIGHTGRAY);
+             370, 20, len > 0 ? GB_DARKER : GB_DARK);
 
     EndDrawing();
     return next;
