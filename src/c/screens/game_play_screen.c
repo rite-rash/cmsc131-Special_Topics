@@ -5,7 +5,7 @@
 #include "raylib.h"
 #include <stdlib.h>
 #include <string.h>
-#include <time.h> // temporary while spawn_fruit.asm hasnt been implemented
+#include <time.h>
 
 /* snake moves once every 0.15s (approx 6.6 tiles/sec) */
 #define MOVE_INTERVAL 0.15f
@@ -15,28 +15,12 @@ static float move_timer;
 
 void game_play_screen_enter(AppContext *ctx) {
     (void)ctx;
-    memset(&state, 0, sizeof(state));
     move_timer = 0.0f;
 
-    /* temp random fruit w/o using NASM*/
-    srand((unsigned int)time(NULL));
-
-    /* use finished NASM*/
     game_init(&state);
     spawn_fruit(&state);
-
-    /* Fallback starting snake in case game_init.asm only sets border walls so far */
-    if (state.snake_length <= 0) {
-        state.snake_length = 3;
-        state.max_length = (GRID_WIDTH - 2) * (GRID_HEIGHT - 2);
-        state.current_direction = GO_RIGHT;
-        state.next_direction = GO_RIGHT;
-
-        state.snake_x[0] = 10; state.snake_y[0] = 10; /* head */
-        state.snake_x[1] = 9;  state.snake_y[1] = 10; /* body */
-        state.snake_x[2] = 8;  state.snake_y[2] = 10; /* tail */
-    }
 }
+
 
 ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites) {
     // poll directional input EVERY render frame
@@ -61,7 +45,8 @@ ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites) {
             while (move_timer >= MOVE_INTERVAL) {
                 move_timer -= MOVE_INTERVAL;
 
-        /* TODO: uncomment block  abovve once movement.asm and & collision.asm are linked
+        /* TODO: remove block  abovve once movement.asm and & collision.asm are linked then
+        // uncomment the following two lines
         move_snake(&state);
         check_collision(&state);
         */
