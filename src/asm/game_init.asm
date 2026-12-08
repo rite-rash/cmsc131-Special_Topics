@@ -49,6 +49,33 @@ _game_init:
     ; TODO: implement starting states here
     ; score = 0, snake_length, starting snake position, direction, first fruit (call spawn_fruit)
 
+
+    ; ----- starting length = 3 -----
+    mov     dword [edx + GS_SNAKE_LENGTH], 3                  
+
+    ; ----- snake head initial position (10,10) -----
+    mov     dword [edx + GS_SNAKE_X + 0 * 4], 10                ;snake_x[0] = 10
+    mov     dword [edx + GS_SNAKE_Y + 0 * 4], 10                ;snake_y[0] = 10
+
+    ; ----- snake body position (9,10) -----
+    mov     dword [edx + GS_SNAKE_X + 1 * 4], 9                 ;snake_x[1] = 9
+    mov     dword [edx + GS_SNAKE_Y + 1 * 4], 10                ;snake_y[1] = 10
+
+
+    ; ----- snake tail position (8,10) -----
+
+    mov     dword [edx + GS_SNAKE_X + 2 * 4], 8                 ;snake_x[2] = 8
+    mov     dword [edx + GS_SNAKE_Y + 2 * 4], 10                ;snake_y[2] = 10
+
+
+    ; ----- initial movement and direction -----
+    mov     dword [edx + GS_CURRENT_DIR], GO_RIGHT
+    mov     dword [edx + GS_NEXT_DIR], GO_RIGHT
+
+
+
+
+
     popa
     leave
     ret
