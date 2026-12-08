@@ -1,6 +1,9 @@
 %include "platform.inc"                                         ; linker for platform specific code
 %include "game_state_offsets.inc"                               ; game state variable offsets
 
+extern _spawn_fruit
+
+
 section .text
 
 %ifdef ELF_TYPE
@@ -52,8 +55,6 @@ _game_init:
     ; --- max length ---
     mov     dword [edx + GS_MAX_LENGTH], MAX_SNAKE_LENGTH       ; max snake length = 400
 
-    ; TODO: implement starting states here
-    ; score = 0, snake_length, starting snake position, direction, first fruit (call spawn_fruit)
 
 
     ; ----- starting length = 3 -----
@@ -81,13 +82,17 @@ _game_init:
 
 
 
-
-
     ; ----- initial movement and direction -----
     mov     dword [edx + GS_CURRENT_DIR], GO_RIGHT
     mov     dword [edx + GS_NEXT_DIR], GO_RIGHT
 
 
+
+    ; ----- spawn first fruit -----
+    push    edx                                                 
+    call    _spawn_fruit                                        ; spawn fruit on an empty cell
+
+    add     esp, 4                                              
 
 
 
