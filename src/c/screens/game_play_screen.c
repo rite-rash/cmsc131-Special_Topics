@@ -9,19 +9,37 @@
 
 /* snake moves once every 0.15s (approx 6.6 tiles/sec) */
 #define MOVE_INTERVAL 0.20f
+#define GAME_OVER_DELAY 0.80f 
 
 static GameState state;
 static float move_timer;
+static float game_over_timer;
 
 void game_play_screen_enter(AppContext *ctx) {
     (void)ctx;
     move_timer = 0.0f;
+    game_over_timer = 0.0f;
 
     game_init(&state);
 }
 
 
 ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites) {
+    // briefly freeze screen if game over
+    if (state.is_game_over) {
+        game_over_timer += GetFrameTime();
+        if (game_over_timer >= GAME_OVER_DELAY) {
+            ctx->final_score = state.score;
+            ctx->won = false;
+            return SCREEN_END;
+        }
+
+        BeginDrawing();
+        renderer_draw_gameplay(&state, sprites);
+        EndDrawing();
+        return SCREEN_PLAY;
+    }
+    
     // poll directional input EVERY render frame
     input_poll_gameplay(&state);
 
@@ -54,7 +72,7 @@ ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites) {
     }
 
     // check flags after game play is done
-    if (state.is_game_over || state.is_win) {
+    if (state.is_win) {
         ctx->final_score = state.score;
         ctx->won = (state.is_win != 0);
         return SCREEN_END;
