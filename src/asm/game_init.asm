@@ -1,6 +1,9 @@
 %include "platform.inc"                                         ; linker for platform specific code
 %include "game_state_offsets.inc"                               ; game state variable offsets
 
+extern _spawn_fruit
+
+
 section .text
 
 %ifdef ELF_TYPE
@@ -44,10 +47,54 @@ _game_init:
 
     ; --- flags --- 
     mov     byte [edx + GS_IS_WIN], 0                           ; player has not won yet
-    mov     byte [edx + GS_IS_GAME_OVER], 0                     ; game not over yet
+    mov     byte [edx + GS_IS_GAME_OVER], 0                     ; game not over ye
 
-    ; TODO: implement starting states here
-    ; score = 0, snake_length, starting snake position, direction, first fruit (call spawn_fruit)
+    ; --- score ---
+    mov     dword [edx + GS_SCORE], 0                           ; starting score = 0
+
+    ; --- max length ---
+    mov     dword [edx + GS_MAX_LENGTH], MAX_SNAKE_LENGTH       ; max snake length = 400
+
+
+
+    ; ----- starting length = 3 -----
+    mov     dword [edx + GS_SNAKE_LENGTH], 3                  
+
+    ; ----- snake head initial position (10,10) -----
+    mov     dword [edx + GS_SNAKE_X + 0 * 4], 10                ;snake_x[0] = 10
+    mov     dword [edx + GS_SNAKE_Y + 0 * 4], 10                ;snake_y[0] = 10
+
+    ; ----- snake body position (9,10) -----
+    mov     dword [edx + GS_SNAKE_X + 1 * 4], 9                 ;snake_x[1] = 9
+    mov     dword [edx + GS_SNAKE_Y + 1 * 4], 10                ;snake_y[1] = 10
+
+
+    ; ----- snake tail position (8,10) -----
+
+    mov     dword [edx + GS_SNAKE_X + 2 * 4], 8                 ;snake_x[2] = 8
+    mov     dword [edx + GS_SNAKE_Y + 2 * 4], 10                ;snake_y[2] = 10
+
+
+    ; ----- mark starting snake cells on grid  -----
+    mov     byte [edx + GS_GRID + 10 * GRID_WIDTH + 10], CELL_SNAKE
+    mov     byte [edx + GS_GRID + 10 * GRID_WIDTH + 9],  CELL_SNAKE
+    mov     byte [edx + GS_GRID + 10 * GRID_WIDTH + 8],  CELL_SNAKE
+
+
+
+    ; ----- initial movement and direction -----
+    mov     dword [edx + GS_CURRENT_DIR], GO_RIGHT
+    mov     dword [edx + GS_NEXT_DIR], GO_RIGHT
+
+
+
+    ; ----- spawn first fruit -----
+    push    edx                                                 
+    call    _spawn_fruit                                        ; spawn fruit on an empty cell
+
+    add     esp, 4                                              
+
+
 
     popa
     leave
