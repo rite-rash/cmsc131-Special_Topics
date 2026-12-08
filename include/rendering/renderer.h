@@ -7,10 +7,8 @@
 
 // all loaded sprites for the game
 typedef struct {
-    Texture2D head_up;
-    Texture2D head_down;    // to be added
-    Texture2D head_left;    // to be added
-    Texture2D head_right;   // to be added
+    Texture2D head;
+    Texture2D corner;
     Texture2D body;
     Texture2D tail;
     Texture2D fruit;
