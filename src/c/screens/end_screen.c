@@ -8,8 +8,8 @@ static int my_rank;                             /* -1 if the score didn't qualif
 // color palette
 static const Color GB_DARKER = {15,56,15,255};
 static const Color GB_DARK = {48,98,48,255};
-static const Color GB_LIGHT = {139,172,15,255};
-static const Color GB_LIGHTER = {155,188,15,255};
+static const Color GB_LIGHT = {155,188,15,255};
+static const Color GB_LIGHTER= {139,172,15,255};
 
 void end_screen_enter(AppContext *ctx) {
     leaderboard_load(&lb, LEADERBOARD_FILE);
