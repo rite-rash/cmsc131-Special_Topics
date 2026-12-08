@@ -44,7 +44,13 @@ _game_init:
 
     ; --- flags --- 
     mov     byte [edx + GS_IS_WIN], 0                           ; player has not won yet
-    mov     byte [edx + GS_IS_GAME_OVER], 0                     ; game not over yet
+    mov     byte [edx + GS_IS_GAME_OVER], 0                     ; game not over ye
+
+    ; --- score ---
+    mov     dword [edx + GS_SCORE], 0                           ; starting score = 0
+
+    ; --- max length ---
+    mov     dword [edx + GS_MAX_LENGTH], MAX_SNAKE_LENGTH       ; max snake length = 400
 
     ; TODO: implement starting states here
     ; score = 0, snake_length, starting snake position, direction, first fruit (call spawn_fruit)
