@@ -8,7 +8,7 @@
 #include <time.h>
 
 /* snake moves once every 0.15s (approx 6.6 tiles/sec) */
-#define MOVE_INTERVAL 0.15f
+#define MOVE_INTERVAL 0.20f
 
 static GameState state;
 static float move_timer;
@@ -18,7 +18,6 @@ void game_play_screen_enter(AppContext *ctx) {
     move_timer = 0.0f;
 
     game_init(&state);
-    spawn_fruit(&state);
 }
 
 
@@ -26,30 +25,32 @@ ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites) {
     // poll directional input EVERY render frame
     input_poll_gameplay(&state);
 
-    /* TEMP DEBUG: test screen flow, score/win handoff, and head directions
-       before movement.asm & collision.asm are linked */
+    float dt = GetFrameTime();
+    if (dt > MOVE_INTERVAL) {
+        dt = MOVE_INTERVAL;
+    }
+    move_timer += dt;
 
-            if (IsKeyPressed(KEY_EQUAL) || IsKeyPressed(KEY_KP_ADD)) {
-                state.score += 10;                  /* test score increment */
-            }
-            if (IsKeyPressed(KEY_K)) {
-                state.is_game_over = 1;             /* trigger Game Over, End Screen */
-            }
-            if (IsKeyPressed(KEY_V)) {
-                state.is_win = 1;                   /* trigger You Win, End Screen */
-            }
-            state.current_direction = state.next_direction; /* preview head rotation live */
+    /* TEMP TEST: press G to simulate eating fruit */
+    if (IsKeyPressed(KEY_G) && state.snake_length < MAX_SNAKE_LENGTH) {
+        int last = state.snake_length - 1;
+        state.snake_x[state.snake_length] = state.snake_x[last];
+        state.snake_y[state.snake_length] = state.snake_y[last];
+        state.snake_length++;
+        state.score += 10;
+    }
 
-            // fixed timestep accumulator for grid movement
-            move_timer += GetFrameTime();
-            while (move_timer >= MOVE_INTERVAL) {
-                move_timer -= MOVE_INTERVAL;
-
-        /* TODO: remove block  abovve once movement.asm and & collision.asm are linked then
-        // uncomment the following two lines
+    
+    if (move_timer >= MOVE_INTERVAL) {
+        move_timer -= MOVE_INTERVAL;
         move_snake(&state);
         check_collision(&state);
-        */
+    }
+
+    if (move_timer >= MOVE_INTERVAL) {
+        move_timer -= MOVE_INTERVAL;
+        move_snake(&state);
+        check_collision(&state);
     }
 
     // check flags after game play is done

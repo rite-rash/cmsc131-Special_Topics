@@ -15,15 +15,21 @@ static const Color GB_LIGHTER= {155,188,15,255};
 // -------- HELPERS --------
 
 // draw sprites scaled to TILE_SIZE
-void draw_sprite(Texture2D sprite, int grid_x, int grid_y) {
-    // 0.01f inset to prevent clipping
-    Rectangle src = { 0.01f, 0.01f, (float)sprite.width - 0.02f,
-                    (float)sprite.height - 0.02f};
+void draw_sprite(Texture2D sprite, int grid_x, int grid_y, float rotation, bool flip_x) {
+    // 0.01f inset to prevent clipping bc of nearest-neighbor sharp
+    Rectangle src = {   flip_x? (float)sprite.width - 0.01f : 0.01f,
+                        0.01f,
+                        flip_x? -((float)sprite.width- 0.02f) : (float)sprite.width - 0.02f,
+                        (float)sprite.height - 0.02f
+                    };
 
-    Rectangle dest = {(float)(BOARD_X + grid_x * TILE_SIZE), (float)(BOARD_Y + grid_y * TILE_SIZE),
-                    (float)TILE_SIZE, (float)TILE_SIZE};
+    // center dest on tile for clean rotation
+    Rectangle dest = {(float)(BOARD_X + grid_x * TILE_SIZE) + TILE_SIZE * 0.5f,
+                        (float)(BOARD_Y + grid_y * TILE_SIZE + TILE_SIZE * 0.5f),
+                        (float)TILE_SIZE, 
+                        (float)TILE_SIZE};
 
-    DrawTexturePro(sprite, src, dest, (Vector2){0, 0}, 0.0f, WHITE);
+    DrawTexturePro(sprite, src, dest, (Vector2){TILE_SIZE * 0.5f, TILE_SIZE * 0.5f}, rotation, WHITE);
 }
 
 
@@ -42,18 +48,37 @@ GameSprites renderer_load_sprites() {
     SetTextureFilter(snake.tail, TEXTURE_FILTER_POINT);
     SetTextureFilter(snake.fruit, TEXTURE_FILTER_POINT);
 
-    // temporarily load the head_up texture as a placeholder for the other directions
-    snake.head_up = snake.head_right;   // placeholder
-    snake.head_down = snake.head_right; // placeholder
-    snake.head_left = snake.head_right ; // placeholder
+    snake.head_up = snake.head_right;
+    snake.head_down = snake.head_right;
+    snake.head_left = snake.head_right ;
 
     return snake;
+}
+
+// helper for direction and angle for sprites
+void rotate_sprite(int dir, float *rotation, bool *flip_x){
+    *rotation = 0.0f;
+    *flip_x = false;
+    switch (dir){
+        case GO_LEFT:
+            *flip_x = true;
+            break;
+        case GO_UP:
+            *rotation = -90.0f;
+            break;
+        case GO_DOWN:
+            *rotation = 90.0f;
+            break;
+        case GO_RIGHT:      //sprite already defaults here
+            break;
+        default:
+            break;
+    }
 }
 
 void renderer_draw_gameplay(const GameState *state, const GameSprites *sprites) {
    // initialize screen with lightest green
     ClearBackground(GB_LIGHTER);
-
     // draw the grid
     for (int y = 0; y < GRID_HEIGHT; y++) {
         for (int x = 0; x < GRID_WIDTH; x++) {
@@ -70,7 +95,7 @@ void renderer_draw_gameplay(const GameState *state, const GameSprites *sprites) 
     }
 
     // draw fruit based on fruit x and y
-    draw_sprite(sprites->fruit, state->fruit_x, state->fruit_y);
+    draw_sprite(sprites->fruit, state->fruit_x, state->fruit_y, 0.0f, false);
 
     // pick the correct head sprite based on the current direction
     Texture2D curr_head = sprites->head_right;
@@ -98,16 +123,39 @@ void renderer_draw_gameplay(const GameState *state, const GameSprites *sprites) 
         int x = state->snake_x[i];
         int y = state->snake_y[i];
 
-        if (i == 0) {
-            // draw the head
-            draw_sprite(curr_head, x, y);
-        } else if (i == state->snake_length - 1) {
-            // draw the tail
-            draw_sprite(sprites->tail, x, y);
-        } else {
-            // draw the body
-            draw_sprite(sprites->body, x, y);
+        // defaults to head sprite and right direction
+        int dir = state->current_direction;
+        Texture2D tex = sprites->head_right;
+
+        // trailing segments
+        if (i> 0) {
+            // check orientation from segment that is ahead
+            int dx = state->snake_x[i-1]-x;
+            int dy = state->snake_y[i-1]-y;
+
+            if (dx < 0) {
+                dir = GO_LEFT;
+            }
+            else if (dx > 0){
+                dir = GO_RIGHT;
+            }
+            else if (dy < 0) {
+                dir = GO_UP;
+            }
+            else if (dy > 0) {
+                dir = GO_DOWN;
+            } /* down */
+
+            // last index: tail sprite, other indices (except 1st): body sprite
+            tex = (i == state->snake_length - 1) ? sprites->tail : sprites->body;
         }
+
+        // convert into rotation angle and x flip then render
+        float seg_rot = 0.0f;
+        bool seg_flip = false;
+
+        rotate_sprite(dir, &seg_rot, &seg_flip);
+        draw_sprite(tex, x, y, seg_rot, seg_flip);
     }
 
     // score text
