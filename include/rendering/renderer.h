@@ -8,6 +8,7 @@
 // all loaded sprites for the game
 typedef struct {
     Texture2D head;
+    Texture2D head_shock;
     Texture2D corner;
     Texture2D body;
     Texture2D tail;
