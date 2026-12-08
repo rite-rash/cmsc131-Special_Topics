@@ -74,6 +74,15 @@ _game_init:
     mov     dword [edx + GS_SNAKE_Y + 2 * 4], 10                ;snake_y[2] = 10
 
 
+    ; ----- mark starting snake cells on grid  -----
+    mov     byte [edx + GS_GRID + 10 * GRID_WIDTH + 10], CELL_SNAKE
+    mov     byte [edx + GS_GRID + 10 * GRID_WIDTH + 9],  CELL_SNAKE
+    mov     byte [edx + GS_GRID + 10 * GRID_WIDTH + 8],  CELL_SNAKE
+
+
+
+
+
     ; ----- initial movement and direction -----
     mov     dword [edx + GS_CURRENT_DIR], GO_RIGHT
     mov     dword [edx + GS_NEXT_DIR], GO_RIGHT
