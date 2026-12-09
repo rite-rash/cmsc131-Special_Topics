@@ -48,16 +48,6 @@ ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites) {
         dt = MOVE_INTERVAL;
     }
     move_timer += dt;
-
-    /* TEMP TEST: press G to simulate eating fruit */
-    if (IsKeyPressed(KEY_G) && state.snake_length < MAX_SNAKE_LENGTH) {
-        int last = state.snake_length - 1;
-        state.snake_x[state.snake_length] = state.snake_x[last];
-        state.snake_y[state.snake_length] = state.snake_y[last];
-        state.snake_length++;
-        state.score += 10;
-    }
-
     
     if (move_timer >= MOVE_INTERVAL) {
         move_timer -= MOVE_INTERVAL;
