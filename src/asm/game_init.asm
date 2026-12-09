@@ -1,15 +1,15 @@
-%include "platform.inc"                                         ; linker for platform specific code
 %include "game_state_offsets.inc"                               ; game state variable offsets
-
-extern _spawn_fruit
-
 
 section .text
 
 %ifdef ELF_TYPE
+    extern spawn_fruit
+    %define SPAWN spawn_fruit
     global game_init
 game_init:
 %else
+    extern _spawn_fruit
+    %define SPAWN _spawn_fruit
     global _game_init
 _game_init:
 %endif
@@ -90,7 +90,7 @@ _game_init:
 
     ; ----- spawn first fruit -----
     push    edx                                                 
-    call    _spawn_fruit                                        ; spawn fruit on an empty cell
+    call    SPAWN                                               ; spawn fruit on an empty cell
 
     add     esp, 4                                              
 

@@ -43,7 +43,6 @@ typedef struct {
 // C funcs that match nasm funcs and args
 // NOTE: placeholder arguments for now, will be updated as more nasm functions are pushed
 
-extern int  build_test(void);                               // temp
 extern void game_init(GameState *state);                    // temp
 extern void set_direction(GameState *state, int32_t dir);   // temp
 extern void move_snake(GameState *state);                   // temp

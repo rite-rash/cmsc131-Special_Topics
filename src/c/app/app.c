@@ -1,5 +1,4 @@
 #include "app/app.h"
-#include "game/game.h"
 #include "rendering/renderer.h"
 #include "shared/game_state.h"
 #include "raylib.h"
@@ -18,7 +17,6 @@ bool app_init(AppContext *ctx) {
 }
 
 void app_run(AppContext *ctx) {
-    // int build_result = build_test();
     GameSprites sprites = renderer_load_sprites();
     ScreenId prev = SCREEN_QUIT;
     
