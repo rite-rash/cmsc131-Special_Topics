@@ -41,11 +41,11 @@ ifeq ($(PLATFORM),windows)
   EXE     := .exe
   RAYLIB_LIBDIR := $(RAYLIB_DIR)/lib/windows
 else
-  # ELF objects. -d ELF_TYPE tells platform.inc to use undecorated
-  # symbol names, as C does on Linux.
+  # ELF objects. -d ELF_TYPE makes each .asm file's %ifdef ELF_TYPE block
+  # use undecorated symbol names, as C does on Linux.
+  ASFLAGS := -f elf32 -d ELF_TYPE
   # -no-pie: our assembly uses absolute addressing, which can't be
   # relocated in a position-independent executable.
-  ASFLAGS := -f elf32 -d ELF_TYPE
   LDFLAGS := -no-pie
   LIBS    := -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
   EXE     :=
