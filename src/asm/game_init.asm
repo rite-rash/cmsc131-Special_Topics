@@ -1,4 +1,3 @@
-%include "platform.inc"                                         ; linker for platform specific code
 %include "game_state_offsets.inc"                               ; game state variable offsets
 
 extern _spawn_fruit
