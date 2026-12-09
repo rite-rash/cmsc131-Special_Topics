@@ -53,7 +53,7 @@ _game_init:
     mov     dword [edx + GS_SCORE], 0                           ; starting score = 0
 
     ; --- max length ---
-    mov     dword [edx + GS_MAX_LENGTH], MAX_SNAKE_LENGTH       ; max snake length = 400
+    mov     dword [edx + GS_MAX_LENGTH], (GRID_WIDTH - 2) * (GRID_HEIGHT - 2)       ; max snake length = 324 to account for walls
 
 
 
