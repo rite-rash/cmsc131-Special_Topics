@@ -1,9 +1,7 @@
 ; leaderboard_rank.asm - score comparison and ranking.
 ; C owns names, the file and shifting entries; this only scans the scores.
-%include "platform.inc"
 
 section .text
-global _leaderboard_rank
 
 ; int leaderboard_rank(int *scores, int count, int max, int score)
 ;   scores: scores sorted highest-first, `count` valid entries
@@ -12,9 +10,14 @@ global _leaderboard_rank
 
 ; cdecl: args at [ebp+8], [ebp+12], [ebp+16], [ebp+20]; esi must be preserved.
 
+%ifdef ELF_TYPE
+    global leaderboard_rank
+leaderboard_rank:
+%else
+    global _leaderboard_rank
 _leaderboard_rank:
-    push ebp
-    mov  ebp, esp
+%endif
+    enter 0, 0
     push esi                ; callee-saved
 
     mov  esi, [ebp+8]       ; esi = scores
@@ -43,5 +46,5 @@ _leaderboard_rank:
     
 .done:
     pop  esi
-    pop  ebp
+    leave
     ret
