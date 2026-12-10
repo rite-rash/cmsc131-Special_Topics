@@ -27,10 +27,10 @@ void game_play_screen_enter(AppContext *ctx) {
     game_over_timer = 0.0f;
 
     if (!sfx_loaded) {
-        sfx_eat      = LoadSound("assets/audio/sfx_eat.mp3");
-        sfx_bonk     = LoadSound("assets/audio/sfx_bonk.mp3");
+        sfx_eat      = LoadSound("assets/audio/sfx_eat.wav");
+        sfx_bonk     = LoadSound("assets/audio/sfx_bonk.wav");
         sfx_gameover = LoadSound("assets/audio/sfx_gameover.wav");
-        sfx_win      = LoadSound("assets/audio/sfx_win.mp3");
+        sfx_win      = LoadSound("assets/audio/sfx_win.wav");
         sfx_loaded = true;
     }
 

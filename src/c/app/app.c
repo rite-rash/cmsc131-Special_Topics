@@ -22,8 +22,8 @@ void app_run(AppContext *ctx) {
     ScreenId prev = SCREEN_QUIT;
 
     // audio
-    Music bgm_menu = LoadMusicStream("assets/audio/bgm_menu.mp3");
-    Music bgm_play = LoadMusicStream("assets/audio/bgm_play.mp3");
+    Music bgm_menu = LoadMusicStream("assets/audio/bgm_menu.ogg");
+    Music bgm_play = LoadMusicStream("assets/audio/bgm_play.ogg");
     SetMusicVolume(bgm_menu, 0.3f);
     SetMusicVolume(bgm_play, 0.3f);
 
