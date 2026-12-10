@@ -62,6 +62,7 @@ void app_run(AppContext *ctx) {
     }
 
     renderer_unload_sprites(&sprites);
+    game_play_screen_unload();
     UnloadMusicStream(bgm_menu);
     UnloadMusicStream(bgm_play);
 }
