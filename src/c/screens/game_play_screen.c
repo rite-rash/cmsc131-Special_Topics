@@ -9,11 +9,12 @@
 
 /* snake moves once every 0.20s (5 tiles/sec) */
 #define MOVE_INTERVAL 0.20f
-#define GAME_OVER_DELAY 0.80f 
+#define GAME_OVER_DELAY 2.6f 
 
 static GameState state;
 static float move_timer;
 static float game_over_timer;
+static bool gameover_sfx_played;
 
 
 // audio, loaded once on the first visit to this screen
@@ -25,6 +26,7 @@ void game_play_screen_enter(AppContext *ctx) {
     (void)ctx;
     move_timer = 0.0f;
     game_over_timer = 0.0f;
+    gameover_sfx_played = false;
 
     if (!sfx_loaded) {
         sfx_eat      = LoadSound("assets/audio/sfx_eat.wav");
@@ -51,6 +53,13 @@ ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites) {
     // briefly freeze screen if game over
     if (state.is_game_over) {
         game_over_timer += GetFrameTime();
+
+        // let the bonk finish, then play the game over sound once
+        if (!gameover_sfx_played && game_over_timer >= 0.6f) {
+            PlaySound(sfx_gameover);
+            gameover_sfx_played = true;
+        }
+
         if (game_over_timer >= GAME_OVER_DELAY) {
             ctx->final_score = state.score;
             ctx->won = false;
@@ -83,8 +92,7 @@ ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites) {
         // sound effects; game over, or eat when the score went up
         if (state.is_game_over) {
             PlaySound(sfx_bonk);
-            // PlaySound(sfx_gameover);
-        } else if (state.score > score_before) {
+        } else if (state.score > score_before && !state.is_win) {
             PlaySound(sfx_eat);
         }
     }
