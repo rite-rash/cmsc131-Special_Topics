@@ -83,7 +83,7 @@ ScreenId game_play_screen_frame(AppContext *ctx, const GameSprites *sprites) {
         // sound effects; game over, or eat when the score went up
         if (state.is_game_over) {
             PlaySound(sfx_bonk);
-            PlaySound(sfx_gameover);
+            // PlaySound(sfx_gameover);
         } else if (state.score > score_before) {
             PlaySound(sfx_eat);
         }
