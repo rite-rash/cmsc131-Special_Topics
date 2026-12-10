@@ -26,7 +26,7 @@ Both layers communicate through a shared `GameState` structure.
 ```
 ./
 ├── assets/
-│   ├── audion/
+│   ├── audio/
 │   ├── fonts/
 │   └── sprites/
 ├── bin/
