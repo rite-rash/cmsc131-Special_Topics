@@ -18,6 +18,16 @@ The C layer handles application initialization, keyboard input, graphical render
 
 Both layers communicate through a shared `GameState` structure.
 
+## Members and Contributions
+
+| Name | Contributions |
+| :--- | :--- |
+| Edriellen Mey Cambel | Grid initialization, border, collision logic |
+| Mikaela De Guzman | C bridging NASM logic, keyboard input, sprites, sprite logic, gameplay render |
+| Trisha Mae Hechenagocia | Snake initialization, movement,  direction handling |
+| Rose Antonette Kaindoy| C window setup & build (Makefile), name i/o, leaderboard, audio, screen wiring |
+| Aleighia Keith Reyes | Fruit spawning, snake lengthening, score count |
+
 ## Target Platforms
 - Windows(Win32)
 - Linux (ELF32)
@@ -67,8 +77,8 @@ Both layers communicate through a shared `GameState` structure.
 │   │   │   ├── game_state_offsets.inc
 │   │   │   └── platform.inc
 │   │   ├── movement.asm
-│   │   ├── scoring.asm
-│   │   └── snake.asm
+│   │   └── scoring.asm
+│   │  
 │   └── c/
 │       ├── app/
 │       │   └── app.c
@@ -150,6 +160,8 @@ macOS cannot run 32-bit programs. Use an x86_64 Debian or Ubuntu VM (UTM, Emulat
 | `make` | Builds `bin/ssssecret` (`.exe` on Windows) |
 | `make run` | Builds, then launches the game |
 | `make clean` | Deletes build output |
+
+Note: Ensure the `assets` folder is copied inside `bin` to ensure .`exe` is fully renders the game.
 
 
 ### Adding the Windows Raylib library (one-time setup)

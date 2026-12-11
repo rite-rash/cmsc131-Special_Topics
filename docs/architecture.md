@@ -33,11 +33,10 @@ Moreover, the two layers communicate through a shared GameState structure.
 | Module | Responsibility |
 | :--- | :--- |
 | Game Initialization | initializes game state |
-| Snake | Manages snake-related data and growth |
 | Movement | Updates the snake's position |
 | Collision | Detects wall and self-collisions |
 | Fruit | Handles fruit spawning and consumption |
-| Scoring | Updates the player's score |
+| Scoring | Updates the player's score and snake length |
 | Game Status | Checks win and lose conditions |
 
 
