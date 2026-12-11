@@ -6,7 +6,7 @@
 ; OFFSETS
 %define GRID_HEIGHT         20
 %define GRID_WIDTH          20
-%define MAX_SNAKE_LENGTH    (GRID_WIDTH * GRID_HEIGHT)
+%define MAX_SNAKE_LENGTH    ((GRID_WIDTH-2) * (GRID_HEIGHT-2))
 
 
 %define CELL_EMPTY          0
